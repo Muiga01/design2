@@ -46,8 +46,6 @@
     body {
       color: var(--text-color);
       font-family: var(--font-main);
-      overflow: hidden;
-      height: 100vh;
     }
 
     /* Video Background */
@@ -85,7 +83,7 @@
     .contact-btn:hover { border-color: var(--accent-color); background: rgba(212, 168, 92, 0.08); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
 
     /* Hero - Product Hero (widest view, door shown whole) */
-    .hero { height: 100vh; display: flex; align-items: center; justify-content: center; padding: 0 4%; padding-top: 5.5rem; position: relative; }
+    .hero { height: 100vh; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 0 4%; padding-top: 5.5rem; position: relative; }
     .hero-content { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; width: 100%; max-width: 1400px; height: 100%; align-items: center; }
     .hero-text { z-index: 10; }
     .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: rgba(212, 168, 92, 0.1); border: 1px solid var(--glass-border); border-radius: 100px; font-size: 0.75rem; font-weight: 600; color: var(--accent-color); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem; }

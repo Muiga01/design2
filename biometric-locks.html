@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric Locks | Aegis Entry Systems</title>
+    <meta name="description" content="Premium biometric access control: fingerprint, keypad, and RFID solutions. Military-grade security, architectural precision.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #060608;
+            --text-color: #f0f0f5;
+            --accent-color: #d4a85c;
+            --accent-glow: rgba(212, 168, 92, 0.4);
+            --muted-color: rgba(240, 240, 245, 0.55);
+            --glass-bg: rgba(15, 15, 20, 0.7);
+            --glass-border: rgba(212, 168, 92, 0.15);
+            --glass-border-hover: rgba(212, 168, 92, 0.4);
+            --font-main: 'Inter', sans-serif;
+            --font-heading: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --bg-inner: #0d1218;
+            --bg-mid: #060a0e;
+            --bg-outer: #020304;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(ellipse at center, var(--bg-inner) 0%, var(--bg-mid) 55%, var(--bg-outer) 100%);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: background 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            animation: bounce 2s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        .scroll-indicator svg {
+            width: 28px;
+            height: 28px;
+            stroke: var(--accent-color);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 4%;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(15, 15, 20, 0.4);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.35rem;
+            font-family: var(--font-heading);
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+        .logo-mark {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, #e8c58a 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .logo-mark::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid #060608;
+            border-radius: 4px;
+        }
+
+        .logo-mark::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #060608;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.35rem;
+            background: var(--glass-bg);
+            padding: 0.35rem;
+            border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        .nav-item {
+            font-family: var(--font-main);
+            color: var(--muted-color);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.55rem 1.3rem;
+            border-radius: 100px;
+            transition: all 0.25s ease;
+            letter-spacing: 0.01em;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #e8c58a 100%);
+            color: #060608;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .contact-btn {
+            background: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--glass-border);
+            padding: 0.85rem 2rem;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .contact-btn:hover {
+            border-color: var(--accent-color);
+            background: rgba(212, 168, 92, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4%;
+            padding-top: 5.5rem;
+            position: relative;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            width: 100%;
+            max-width: 1400px;
+            height: 100%;
+            align-items: center;
+        }
+
+        .hero-text {
+            z-index: 10;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(212, 168, 92, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 2rem;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .hero-title {
+            font-family: var(--font-heading);
+            font-size: clamp(3.5rem, 8vw, 7rem);
+            line-height: 0.9;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title .accent-word { color: var(--accent-color); }
+        .hero-title .outline-word { 
+            color: transparent; 
+            -webkit-text-stroke: 1px var(--text-color); 
+            text-stroke: 1px var(--text-color); 
+        }
+
+        .hero-description {
+            color: var(--muted-color);
+            font-size: 1.2rem;
+            line-height: 1.7;
+            max-width: 500px;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--muted-color);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.25rem;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--accent-color);
+            color: #060608;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            background: #e8c58a;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--glass-border);
+            padding: 1rem 2rem;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-color);
+            background: rgba(212, 168, 92, 0.08);
+        }
+
+        /* 3D Hero Model */
+        .hero-model {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            min-height: 500px;
+        }
+
+        .model-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .lock-hero-3d {
+            width: 100%;
+            height: 100%;
+            outline: none;
+            --progress-bar-color: transparent;
+            --poster-color: transparent;
+        }
+
+        /* Floating particles */
+        #particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        @keyframes driftUp {
+            0% { transform: translateY(0) translateX(0) scale(0); opacity: 0; }
+            15% { opacity: 0.6; transform: scale(1); }
+            85% { opacity: 0.6; }
+            100% { transform: translateY(-110vh) translateX(var(--drift-x)) scale(0); opacity: 0; }
+        }
+
+        /* Variants Section */
+        .variants-section {
+            padding: 8rem 4%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            background: rgba(212, 168, 92, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            line-height: 1;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+        }
+
+        .section-title .accent-word { color: var(--accent-color); }
+
+        .variants-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .variants-grid { grid-template-columns: 1fr; }
+        }
+
+        .variant-card {
+            position: relative;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+        }
+
+        .variant-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+
+        .variant-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .variant-card:hover {
+            border-color: var(--glass-border-hover);
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+
+        .variant-model {
+            width: 200px;
+            height: 200px;
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.4));
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .variant-card:hover .variant-model {
+            transform: translateY(-15px) rotateY(10deg) scale(1.05);
+        }
+
+        .variant-name {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.5rem;
+        }
+
+        .variant-type {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+        }
+
+        .variant-specs {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            width: 100%;
+            padding: 0 1rem;
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            transition: all 0.25s ease;
+        }
+
+        .spec-row:hover {
+            border-color: var(--accent-color);
+            background: rgba(212, 168, 92, 0.05);
+        }
+
+        .spec-label {
+            font-size: 0.8rem;
+            color: var(--muted-color);
+        }
+
+        .spec-value {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .variant-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .feature-tag {
+            padding: 0.4rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 0.7rem;
+            color: var(--muted-color);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.25s ease;
+        }
+
+        .feature-tag:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background: rgba(212, 168, 92, 0.1);
+        }
+
+        .variant-cta {
+            width: 100%;
+            padding: 1rem;
+            background: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .variant-cta:hover {
+            border-color: var(--accent-color);
+            background: rgba(212, 168, 92, 0.08);
+            color: var(--accent-color);
+        }
+
+        /* Technology Section */
+        .tech-section {
+            padding: 8rem 4%;
+            max-width: 1400px;
+            margin: 0 auto;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .tech-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .tech-card:hover {
+            border-color: var(--glass-border-hover);
+            transform: translateY(-4px);
+        }
+
+        .tech-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, rgba(212, 168, 92, 0.2), rgba(212, 168, 92, 0.05));
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-icon svg { width: 28px; height: 28px; stroke: var(--accent-color); }
+
+        .tech-title {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .tech-desc {
+            color: var(--muted-color);
+            line-height: 1.7;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            padding: 8rem 4%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 3rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .comparison-table th {
+            font-family: var(--font-heading);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--glass-bg);
+        }
+
+        .comparison-table td {
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(212, 168, 92, 0.03);
+        }
+
+        .comparison-table .feature-name {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--muted-color);
+            font-weight: 500;
+        }
+
+        .check { color: var(--accent-color); font-weight: 700; }
+        .cross { color: var(--muted-color); opacity: 0.5; }
+
+        /* Footer CTA */
+        .footer-cta {
+            padding: 8rem 4%;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .cta-card {
+            background: linear-gradient(135deg, rgba(212, 168, 92, 0.15) 0%, rgba(15, 15, 20, 0.8) 100%);
+            border: 1px solid var(--accent-color);
+            border-radius: 32px;
+            padding: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(212, 168, 92, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            line-height: 1.1;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-desc {
+            color: var(--muted-color);
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 3rem 4%;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .footer-nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-nav a {
+            color: var(--muted-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.25s ease;
+        }
+
+        .footer-nav a:hover { color: var(--accent-color); }
+
+        .footer-social {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .footer-social a {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted-color);
+            transition: all 0.25s ease;
+        }
+
+        .footer-social a:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .footer-copyright {
+            font-size: 0.75rem;
+            color: var(--muted-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-content { grid-template-columns: 1fr; gap: 3rem; text-align: center; }
+            .hero-model { order: -1; height: 55vh; }
+            .hero-stats { justify-content: center; }
+            .hero-cta { justify-content: center; }
+            .hero-description { margin-left: auto; margin-right: auto; }
+        }
+
+        @media (max-width: 768px) {
+            .nav { display: none; }
+            .hero-stats { flex-direction: column; gap: 1.5rem; }
+            .footer { flex-direction: column; text-align: center; }
+            .footer-nav { flex-direction: column; gap: 1rem; }
+            .cta-card { padding: 2.5rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-container"></div>
+
+    <header class="header">
+        <a href="index.html" class="logo">
+            <div class="logo-mark" aria-hidden="true"></div>
+            <span>Aegis</span>
+        </a>
+        <nav class="nav">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="index.html#flash-doors" class="nav-item">Flash Doors</a>
+            <a href="biometric-locks.html" class="nav-item active">Biometric Locks</a>
+            <a href="index.html#certifications" class="nav-item">Certifications</a>
+            <a href="index.html#projects" class="nav-item">Projects</a>
+        </nav>
+        <button class="contact-btn">Specifications</button>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <div class="hero-badge">Biometric Access Control</div>
+                    <h1 class="hero-title">
+                        <span class="outline-word">Precision</span><br>
+                        <span class="accent-word">Access</span><br>
+                        Technology
+                    </h1>
+                    <p class="hero-description">
+                        Three distinct authentication modalities engineered for seamless integration with Aegis flash-rated doors. Zero latency, zero compromise.
+                    </p>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-value">< 0.3s</span>
+                            <span class="stat-label">Auth Latency</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">99.99%</span>
+                            <span class="stat-label">Accuracy</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">IP66</span>
+                            <span class="stat-label">Environmental</span>
+                        </div>
+                    </div>
+                    <div class="hero-cta">
+                        <a href="#variants" class="btn-primary">Explore Variants</a>
+                        <a href="index.html" class="btn-secondary">Back to Doors</a>
+                    </div>
+                </div>
+                <div class="hero-model">
+                    <div class="model-wrapper">
+                        <model-viewer class="lock-hero-3d" id="hero-lock-model"
+                            src="https://Muiga01.github.io/aegis-assets/models/lock-biometric.glb"
+                            alt="Aegis Biometric Lock Hero"
+                            camera-controls
+                            disable-zoom
+                            shadow-intensity="0"
+                            environment-image="neutral"
+                            exposure="1.4"
+                            interaction-prompt="none"
+                            camera-orbit="0deg 75deg 280%"
+                            field-of-view="25deg">
+                        </model-viewer>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Variants Section -->
+        <section class="variants-section" id="variants">
+            <div class="section-header">
+                <div class="section-tag">Lock Variants</div>
+                <h2 class="section-title">
+                    Three Modalities,<br>
+                    <span class="accent-word">One Standard</span>
+                </h2>
+            </div>
+            <div class="variants-grid">
+                <!-- Biometric Variant -->
+                <article class="variant-card">
+                    <model-viewer class="variant-model"
+                        src="https://Muiga01.github.io/aegis-assets/models/lock-biometric.glb"
+                        environment-image="neutral"
+                        exposure="1.2"
+                        interaction-prompt="none"
+                        camera-orbit="10deg 75deg 280%"
+                        field-of-view="25deg">
+                    </model-viewer>
+                    <h3 class="variant-name">Bio<span class="accent-word">Metric</span></h3>
+                    <p class="variant-type">Capacitive Fingerprint Sensor</p>
+                    <div class="variant-specs">
+                        <div class="spec-row">
+                            <span class="spec-label">Sensor Type</span>
+                            <span class="spec-value">Capacitive 160×160px</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Resolution</span>
+                            <span class="spec-value">508 DPI</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">FAR / FRR</span>
+                            <span class="spec-value">< 0.001% / < 1%</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Template Capacity</span>
+                            <span class="spec-value">200 Users</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Enrollment Time</span>
+                            <span class="spec-value">< 15 Seconds</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Operating Temp</span>
+                            <span class="spec-value">-25°C to +65°C</span>
+                        </div>
+                    </div>
+                    <div class="variant-features">
+                        <span class="feature-tag">Anti-Spoofing</span>
+                        <span class="feature-tag">Live Detection</span>
+                        <span class="feature-tag">Encrypted Storage</span>
+                        <span class="feature-tag">BLE Provisioning</span>
+                    </div>
+                    <button class="variant-cta">Configure Biometric</button>
+                </article>
+
+                <!-- Keypad Variant -->
+                <article class="variant-card">
+                    <model-viewer class="variant-model"
+                        src="https://Muiga01.github.io/aegis-assets/models/lock-keypad.glb"
+                        environment-image="neutral"
+                        exposure="1.2"
+                        interaction-prompt="none"
+                        camera-orbit="10deg 75deg 280%"
+                        field-of-view="25deg">
+                    </model-viewer>
+                    <h3 class="variant-name">Key<span class="accent-word">Pad</span></h3>
+                    <p class="variant-type">Capacitive Touch Keypad</p>
+                    <div class="variant-specs">
+                        <div class="spec-row">
+                            <span class="spec-label">Key Layout</span>
+                            <span class="spec-value">3×4 Capacitive</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Code Length</span>
+                            <span class="spec-value">4–12 Digits</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">User Codes</span>
+                            <span class="spec-value">500 Unique</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Backlight</span>
+                            <span class="spec-value">Adaptive White LED</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Anti-Tamper</span>
+                            <span class="spec-value">Lockout + Alarm</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Operating Temp</span>
+                            <span class="spec-value">-30°C to +70°C</span>
+                        </div>
+                    </div>
+                    <div class="variant-features">
+                        <span class="feature-tag">Wear-Resistant</span>
+                        <span class="feature-tag">Smudge-Proof</span>
+                        <span class="feature-tag">Haptic Feedback</span>
+                        <span class="feature-tag">Timed Access</span>
+                    </div>
+                    <button class="variant-cta">Configure Keypad</button>
+                </article>
+
+                <!-- RFID Card Variant -->
+                <article class="variant-card">
+                    <model-viewer class="variant-model"
+                        src="https://Muiga01.github.io/aegis-assets/models/lock-card.glb"
+                        environment-image="neutral"
+                        exposure="1.2"
+                        interaction-prompt="none"
+                        camera-orbit="10deg 75deg 280%"
+                        field-of-view="25deg">
+                    </model-viewer>
+                    <h3 class="variant-name">RFID<span class="accent-word">Card</span></h3>
+                    <p class="variant-type">NFC / RFID Proximity Reader</p>
+                    <div class="variant-specs">
+                        <div class="spec-row">
+                            <span class="spec-label">Frequency</span>
+                            <span class="spec-value">13.56 MHz (NFC)</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Standards</span>
+                            <span class="spec-value">ISO 14443A/B</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Read Range</span>
+                            <span class="spec-value">0–5 cm</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Card Support</span>
+                            <span class="spec-value">MIFARE / DESFire</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Encryption</span>
+                            <span class="spec-value">AES-128</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Operating Temp</span>
+                            <span class="spec-value">-40°C to +80°C</span>
+                        </div>
+                    </div>
+                    <div class="variant-features">
+                        <span class="feature-tag">Multi-Credential</span>
+                        <span class="feature-tag">Mobile NFC</span>
+                        <span class="feature-tag">Revocation List</span>
+                        <span class="feature-tag">Audit Trail</span>
+                    </div>
+                    <button class="variant-cta">Configure RFID</button>
+                </article>
+            </div>
+        </section>
+
+        <!-- Technology Section -->
+        <section class="tech-section">
+            <div class="section-header">
+                <div class="section-tag">Core Technology</div>
+                <h2 class="section-title">
+                    Engineered for<br>
+                    <span class="accent-word">Reliability</span>
+                </h2>
+            </div>
+            <div class="tech-grid">
+                <article class="tech-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <path d="M8 21h8M12 17v4"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">Secure Element Architecture</h3>
+                    <p class="tech-desc">Dedicated EAL 6+ certified secure element isolates biometric templates and encryption keys from the main processor. Hardware-enforced isolation prevents side-channel attacks and firmware tampering.</p>
+                </article>
+                <article class="tech-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">Sub-300ms Authentication</h3>
+                    <p class="tech-desc">Optimized matching pipeline with parallel feature extraction and hardware-accelerated comparison delivers consistent sub-300ms unlock times, even at maximum template capacity.</p>
+                </article>
+                <article class="tech-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">End-to-End Encryption</h3>
+                    <p class="tech-desc">All credential data encrypted at rest with AES-256 and in transit with TLS 1.3. Keys derived per-device via hardware RNG. Zero plaintext credentials ever leave the secure element.</p>
+                </article>
+                <article class="tech-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">OTA Firmware Updates</h3>
+                    <p class="tech-desc">Signed firmware updates delivered over BLE with rollback protection. Automatic security patch deployment with configurable maintenance windows. Cryptographic verification before installation.</p>
+                </article>
+                <article class="tech-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">Liveness Detection</h3>
+                    <p class="tech-desc">Multi-factor liveness verification combines capacitive sensing, thermal detection, and pulse analysis. Defeats 3D printed molds, gelatin replicas, and high-resolution spoofs.</p>
+                </article>
+                <article class="tech-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <path d="M8 21h8M12 17v4"/>
+                            <path d="M2 9h20"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">Fire-Rated Integration</h3>
+                    <p class="tech-desc">Locks maintain structural integrity and function during 180-minute fire exposure. Intumescent seals expand at 150°C. Certified to UL 10C / NFPA 252 alongside Aegis doors.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Comparison Table -->
+        <section class="comparison-section">
+            <div class="section-header">
+                <div class="section-tag">Specification Comparison</div>
+                <h2 class="section-title">
+                    Side-by-Side<br>
+                    <span class="accent-word">Comparison</span>
+                </h2>
+            </div>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Specification</th>
+                        <th>Biometric</th>
+                        <th>Keypad</th>
+                        <th>RFID Card</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="feature-name">Authentication Method</td>
+                        <td>Capacitive Fingerprint</td>
+                        <td>Capacitive Touch Code</td>
+                        <td>NFC / RFID Proximity</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">False Accept Rate</td>
+                        <td><span class="check">< 0.001%</span></td>
+                        <td><span class="check">N/A (Code-based)</span></td>
+                        <td><span class="check">N/A (Credential)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">User Capacity</td>
+                        <td>200 Templates</td>
+                        <td>500 Codes</td>
+                        <td>Unlimited Cards</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Auth Speed</td>
+                        <td><span class="check">< 300ms</span></td>
+                        <td><span class="check">< 200ms</span></td>
+                        <td><span class="check">< 150ms</span></td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Anti-Spoofing</td>
+                        <td><span class="check">Liveness Detection</span></td>
+                        <td><span class="cross">Anti-Tamper Lockout</span></td>
+                        <td><span class="check">AES-128 Encryption</span></td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Operating Temperature</td>
+                        <td>-25°C to +65°C</td>
+                        <td>-30°C to +70°C</td>
+                        <td>-40°C to +80°C</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Environmental Rating</td>
+                        <td colspan="3">IP66 / IK08</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Fire Rating</td>
+                        <td colspan="3">UL 10C / NFPA 252 — 180 min</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Power Supply</td>
+                        <td colspan="3">12–24 VDC / PoE+ / Battery Backup</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Connectivity</td>
+                        <td colspan="3">BLE 5.2 / RS-485 / Wiegand / Ethernet</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Dimensions</td>
+                        <td colspan="3">65mm Ø × 95mm projection</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Weight</td>
+                        <td colspan="3">~850g (stainless steel)</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Certifications</td>
+                        <td colspan="3">UL 294, UL 1034, FCC Part 15, CE, RoHS, IP66, IK08</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Footer CTA -->
+        <section class="footer-cta">
+            <div class="cta-card">
+                <h3 class="cta-title">
+                    Ready to Specify<br>
+                    <span class="accent-word">Aegis Access Control</span>
+                </h3>
+                <p class="cta-desc">
+                    Our specification team provides detailed submittals, BIM models, and integration guidance for your project. Schedule a consultation or download the full technical binder.
+                </p>
+                <div class="cta-buttons">
+                    <a href="#" class="btn-primary">Request Submittal Package</a>
+                    <a href="index.html" class="btn-secondary">Return to Doors</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-copyright">
+            © 2025 Aegis Entry Systems. All rights reserved.
+        </div>
+        <nav class="footer-nav">
+            <a href="index.html">Flash Doors</a>
+            <a href="biometric-locks.html">Biometric Locks</a>
+            <a href="#">Certifications</a>
+            <a href="#">Projects</a>
+            <a href="#">Contact</a>
+        </nav>
+        <div class="footer-social">
+            <a href="#" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+            <a href="#" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 9.24-3.333.862L13.33 11.09l-7.33 8.31-3.143-.926 7.452-8.45-8.4-9.26 3.43-.932L10.96 11.16l7.52-8.5 3.384.956-8.29 9.47z"/></svg></a>
+            <a href="#" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></a>
+        </div>
+    </footer>
+
+    <script>
+        // Particle generator (security nodes / light motes)
+        const particlesContainer = document.getElementById('particles-container');
+        function createParticle() {
+            if (!particlesContainer) return;
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            
+            const size = Math.random() * 3 + 1;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            
+            // Gold/amber particles with variation
+            const hue = 42 + Math.random() * 15;
+            const saturation = 80 + Math.random() * 20;
+            const lightness = 50 + Math.random() * 25;
+            particle.style.background = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+            particle.style.boxShadow = `0 0 ${size * 2}px hsl(${hue}, ${saturation}%, ${lightness}%)`;
+            
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.bottom = '-10px';
+            particle.style.opacity = Math.random() * 0.5 + 0.3;
+            
+            const driftX = (Math.random() - 0.5) * 80;
+            particle.style.setProperty('--drift-x', driftX + 'px');
+            
+            const duration = Math.random() * 8 + 6;
+            particle.style.animation = `driftUp ${duration}s ease-out forwards`;
+            
+            particlesContainer.appendChild(particle);
+            setTimeout(() => particle.remove(), duration * 1000);
+        }
+        
+        setInterval(createParticle, 350);
+        setInterval(() => createParticle(), 520);
+
+        // Hero lock model interaction
+        const heroLockModel = document.querySelector('#hero-lock-model');
+        let mouseX = 0, mouseY = 0;
+        let currentX = 0, currentY = 0;
+        
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) - 0.5;
+            mouseY = (e.clientY / window.innerHeight) - 0.5;
+        });
+        
+        function animateHeroLock() {
+            currentX += (mouseX - currentX) * 0.05;
+            currentY += (mouseY - currentY) * 0.05;
+            
+            if (heroLockModel) {
+                heroLockModel.cameraOrbit = `${-5 + currentY * 30}deg ${75 + currentX * 40}deg 280%`;
+            }
+            requestAnimationFrame(animateHeroLock);
+        }
+        animateHeroLock();
+
+        // Variant card model interactions
+        document.querySelectorAll('.variant-model').forEach((model, i) => {
+            let vMouseX = 0, vMouseY = 0;
+            let vCurrentX = 0, vCurrentY = 0;
+            
+            model.addEventListener('mousemove', (e) => {
+                const rect = model.getBoundingClientRect();
+                vMouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+                vMouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+            });
+            
+            model.addEventListener('mouseleave', () => {
+                vMouseX = 0;
+                vMouseY = 0;
+            });
+            
+            function animateVariant() {
+                vCurrentX += (vMouseX - vCurrentX) * 0.08;
+                vCurrentY += (vMouseY - vCurrentY) * 0.08;
+                
+                const baseOrbit = 75;
+                const baseElevation = 10;
+                model.cameraOrbit = `${baseElevation + vCurrentY * 20}deg ${baseOrbit + vCurrentX * 30}deg 280%`;
+                
+                requestAnimationFrame(animateVariant);
+            }
+            animateVariant();
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Scroll reveal animations
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.variant-card, .tech-card, .comparison-section, .footer-cta').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.8s ease-out, transform 0.8s ease-out';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
